@@ -1,1 +1,420 @@
 
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estratégia Bet-Click</title>
+<meta name="claude:search" content="Página do grupo Estratégia Bet-Click, de palpites desportivos que servem em qualquer plataforma de apostas. Explica como funciona e permite pagar o acesso. O cliente escolhe um plano, vê os dados da transferência bancária em euros, copia o IBAN e envia o comprovativo por WhatsApp. Visual escuro ou claro conforme o telemóvel, com letras condensadas de estilo desportivo. Também conhecida como página de checkout ou de subscrição.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  /* Layout: uma coluna estreita pensada para o telemóvel. Três blocos numerados (plano, pagamento, comprovativo) porque a ordem é real; o bilhete final resume a escolha. */
+  :root {
+    --bg: #F2F4F7;
+    --surface: #FFFFFF;
+    --ink: #101622;
+    --muted: #586376;
+    --line: #DCE1E9;
+    --accent: #C8102E;
+    --accent-ink: #FFFFFF;
+    --gold: #F2B705;
+    --ok: #0B7A48;
+    --pitch: #DDEDE2;
+    --pitch-line: #2F8F5B;
+    --f-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --f-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0D111A;
+      --surface: #161C29;
+      --ink: #EEF1F6;
+      --muted: #9CA7BA;
+      --line: #273044;
+      --accent: #FF4D63;
+      --accent-ink: #1A070B;
+      --gold: #F2B705;
+      --ok: #3DD68C;
+      --pitch: #10261B;
+      --pitch-line: #3DBE80;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0D111A;
+    --surface: #161C29;
+    --ink: #EEF1F6;
+    --muted: #9CA7BA;
+    --line: #273044;
+    --accent: #FF4D63;
+    --accent-ink: #1A070B;
+    --gold: #F2B705;
+    --ok: #3DD68C;
+    --pitch: #10261B;
+    --pitch-line: #3DBE80;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 16px/1.5 var(--f-body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 3rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2 { text-wrap: balance; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+
+  /* topo */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 700 20px/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; min-width: 0; }
+  .brand i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); flex: none; }
+  .brand span { overflow-wrap: anywhere; }
+  .age { font: 600 13px/1 var(--f-body); letter-spacing: .06em; padding: 6px 9px; border: 1.5px solid var(--muted); border-radius: 6px; color: var(--muted); flex: none; }
+
+  /* abertura */
+  .hero { padding-block: 22px 8px; display: grid; gap: 14px; }
+  .eyebrow { font: 600 13px/1 var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  h1 { font: 700 clamp(40px, 11.5vw, 60px)/.98 var(--f-display); letter-spacing: .005em; text-transform: uppercase; }
+  h1 mark { background: linear-gradient(transparent 62%, var(--gold) 62%, var(--gold) 92%, transparent 92%); color: inherit; padding: 0 .06em; }
+  .lede { color: var(--muted); font-size: 17px; max-width: 52ch; }
+
+  /* secções */
+  section.step { margin-top: 34px; display: grid; gap: 14px; }
+  h2 { display: flex; align-items: center; gap: 12px; font: 700 26px/1.05 var(--f-display); letter-spacing: .02em; text-transform: uppercase; }
+  h2 .n { flex: none; width: 32px; height: 32px; display: grid; place-items: center; background: var(--ink); color: var(--bg); border-radius: 50%; font: 700 18px/1 var(--f-display); letter-spacing: 0; }
+  .hint { color: var(--muted); font-size: 15px; }
+
+  /* planos */
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .plans { display: grid; gap: 10px; }
+  .plan { position: relative; display: block; cursor: pointer; }
+  .plan input { position: absolute; opacity: 0; inset: 0; }
+  .plan .card { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: center; padding: 16px 16px 16px 18px; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; transition: border-color .15s, background-color .15s; }
+  .plan input:checked + .card { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+  .plan input:focus-visible + .card { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .plan .name { font: 700 24px/1.05 var(--f-display); letter-spacing: .03em; text-transform: uppercase; }
+  .plan .meta { color: var(--muted); font-size: 15px; grid-column: 1; }
+  .plan .price { grid-column: 2; grid-row: 1 / span 2; text-align: right; font: 700 34px/1 var(--f-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .plan .price small { font: 600 15px/1 var(--f-body); color: var(--muted); margin-left: 3px; }
+  .plan .best { grid-column: 1 / -1; justify-self: start; margin-top: 8px; font: 600 12px/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; background: var(--gold); color: #1B1500; padding: 5px 8px; border-radius: 4px; }
+  .perks { grid-column: 1 / -1; margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 15px; }
+  .perks li { display: flex; gap: 8px; align-items: baseline; }
+  .perks li::before { content: ""; flex: none; width: 7px; height: 7px; margin-top: 7px; background: var(--ok); border-radius: 50%; }
+
+  /* métodos */
+  .seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .seg button { min-height: 48px; padding: 10px 12px; border: 2px solid var(--line); background: var(--surface); border-radius: 12px; font-weight: 600; cursor: pointer; text-align: center; line-height: 1.2; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .panel { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .amount { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 16px 18px; background: color-mix(in srgb, var(--gold) 22%, var(--surface)); border-bottom: 2px solid var(--line); }
+  .amount .lab { font: 600 12px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+  .amount .val { font: 700 38px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 14px 18px; border-bottom: 1px solid var(--line); }
+  .row > div { min-width: 0; }
+  .row .lab { font: 600 12px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+  .row .val { font: 500 16px/1.35 var(--f-mono); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .row .val.plain { font-family: var(--f-body); font-weight: 500; font-size: 17px; }
+  .copy { flex: none; min-width: 84px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 2px solid var(--ink); background: transparent; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .copy[data-done="1"] { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+  .pay-how { padding: 14px 18px; color: var(--muted); font-size: 15px; }
+
+  /* bilhete */
+  .ticket { position: relative; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; }
+  .ticket .body { display: grid; gap: 12px; padding: 18px; }
+  .ticket .tear { position: relative; height: 0; border-top: 2px dashed var(--line); margin: 0 18px; }
+  .ticket .tear::before, .ticket .tear::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line); }
+  .ticket .tear::before { left: -32px; }
+  .ticket .tear::after { right: -32px; }
+  .ticket .tear { clip-path: none; }
+  .ticket { overflow: hidden; }
+  .sum { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+  .sum dt { color: var(--muted); font-size: 15px; }
+  .sum dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ticket .foot { padding: 18px; display: grid; gap: 12px; }
+  .go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 12px 18px; background: var(--accent); color: var(--accent-ink); border-radius: 12px; text-decoration: none; font: 700 22px/1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; text-align: center; }
+  .go:active { transform: translateY(1px); }
+  .fine { color: var(--muted); font-size: 14px; text-align: center; }
+
+  /* perguntas */
+  .faq { display: grid; gap: 8px; margin-top: 6px; }
+  details { background: var(--surface); border: 2px solid var(--line); border-radius: 12px; }
+  summary { cursor: pointer; padding: 14px 16px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 48px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font: 600 24px/1 var(--f-body); color: var(--accent); flex: none; }
+  details[open] summary::after { content: "\2212"; }
+  details p { padding: 0 16px 16px; color: var(--muted); font-size: 16px; }
+
+  .legal { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: grid; gap: 8px; }
+  .legal strong { color: var(--ink); }
+
+  /* imagens */
+  .pitch { display: block; width: 100%; height: auto; margin-top: 6px; border-radius: 16px; background: var(--pitch); border: 2px solid var(--line); }
+  .pl { fill: none; stroke: var(--pitch-line); stroke-width: 3; }
+  .ball { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+  .patch { fill: var(--ink); }
+  .seam { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  .how3 { display: grid; gap: 10px; }
+  .how { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start; padding: 14px 16px; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; }
+  .how > div { min-width: 0; }
+  .how .ic { width: 56px; height: 56px; color: var(--ink); fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .how .ic .acc { fill: var(--accent); stroke: none; }
+  .how .ic .accs { stroke: var(--accent); }
+  .how h3 { font: 700 21px/1.1 var(--f-display); letter-spacing: .03em; text-transform: uppercase; margin-bottom: 4px; }
+  .how p { color: var(--muted); font-size: 15px; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (min-width: 560px) {
+    .plans { grid-template-columns: repeat(3, 1fr); }
+    .how3 { grid-template-columns: repeat(3, 1fr); }
+    .how { grid-template-columns: 1fr; }
+    .plan .card { grid-template-columns: 1fr; align-content: start; height: 100%; }
+    .plan .price { grid-column: 1; grid-row: auto; text-align: left; margin-top: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><i></i><span id="brand"></span></div>
+    <span class="age" aria-label="Apenas para maiores de 18 anos">+18</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Acesso ao grupo de palpites</p>
+      <h1>Pague em <mark>2 minutos</mark> e entre no grupo</h1>
+      <p class="lede" id="lede"></p>
+      <svg class="pitch" viewBox="0 0 640 200" aria-hidden="true" focusable="false">
+        <g class="pl">
+          <rect x="8" y="8" width="624" height="184" rx="12"/>
+          <path d="M320 8v184"/>
+          <circle cx="320" cy="100" r="52"/>
+          <rect x="8" y="52" width="84" height="96"/>
+          <rect x="548" y="52" width="84" height="96"/>
+          <rect x="8" y="78" width="34" height="44"/>
+          <rect x="598" y="78" width="34" height="44"/>
+        </g>
+        <circle class="ball" cx="320" cy="100" r="26"/>
+        <polygon class="patch" points="320,90 329.5,96.9 325.9,108.1 314.1,108.1 310.5,96.9"/>
+        <path class="seam" d="M320 90V74M329.5 96.9L344.7 92M325.9 108.1L335.3 121M314.1 108.1L304.7 121M310.5 96.9L295.3 92"/>
+      </svg>
+    </section>
+
+    <section class="step" aria-labelledby="h-como">
+      <h2 id="h-como">Funciona em qualquer plataforma</h2>
+      <p class="hint">Os nossos palpites são jogos com a sugestão de aposta. Pode usá-los na plataforma desportiva que preferir.</p>
+      <div class="how3">
+        <div class="how">
+          <svg class="ic" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <path d="M10 14h44a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H30l-12 10V44h-8a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/>
+            <circle class="acc" cx="24" cy="29" r="3.5"/><circle class="acc" cx="34" cy="29" r="3.5"/><circle class="acc" cx="44" cy="29" r="3.5"/>
+          </svg>
+          <div><h3>Receba os palpites</h3><p>Os palpites chegam no grupo, com o jogo e a sugestão de aposta.</p></div>
+        </div>
+        <div class="how">
+          <svg class="ic" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <rect x="19" y="5" width="26" height="54" rx="5"/>
+            <rect class="acc" x="25" y="18" width="14" height="10" rx="2"/>
+            <rect x="25" y="33" width="14" height="10" rx="2"/>
+            <path d="M28 52h8"/>
+          </svg>
+          <div><h3>Escolha a plataforma</h3><p>Use a plataforma desportiva que já conhece. Os palpites servem em qualquer uma.</p></div>
+        </div>
+        <div class="how">
+          <svg class="ic" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <path d="M8 18h48v9a5 5 0 0 0 0 10v9H8v-9a5 5 0 0 0 0-10z"/>
+            <path class="accs" d="M24 32l6 6 11-12"/>
+          </svg>
+          <div><h3>Faça a sua aposta</h3><p>A aposta é feita por si, na plataforma que escolher. Nós não apostamos por si.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="h-plano">
+      <h2 id="h-plano"><span class="n">1</span>Escolha o plano</h2>
+      <fieldset>
+        <legend class="sr">Plano de acesso</legend>
+        <div class="plans" id="plans"></div>
+      </fieldset>
+    </section>
+
+    <section class="step" aria-labelledby="h-pagar">
+      <h2 id="h-pagar"><span class="n">2</span>Faça o pagamento</h2>
+      <p class="hint">Copie os dados abaixo e faça a transferência na app do seu banco.</p>
+      <div class="seg" id="methods"></div>
+      <div class="panel" id="panel"></div>
+    </section>
+
+    <section class="step" aria-labelledby="h-comp">
+      <h2 id="h-comp"><span class="n">3</span>Envie o comprovativo</h2>
+      <div class="ticket">
+        <div class="body">
+          <dl class="sum" id="sum"></dl>
+        </div>
+        <div class="tear"></div>
+        <div class="foot">
+          <a class="go" id="go" href="#" target="_blank" rel="noopener">Enviar comprovativo no WhatsApp</a>
+          <p class="fine" id="after"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="h-faq">
+      <h2 id="h-faq">Perguntas frequentes</h2>
+      <div class="faq" id="faq"></div>
+    </section>
+
+    <footer class="legal">
+      <p><strong>Jogue com responsabilidade.</strong> Só para maiores de 18 anos.</p>
+      <p id="legal-extra"></p>
+    </footer>
+  </main>
+</div>
+
+<div class="sr" role="status" aria-live="polite" id="live"></div>
+
+<script>
+/* ===== DADOS DA PÁGINA: troque aqui os valores marcados como exemplo ===== */
+var CONFIG = {
+  brand: "Estratégia Bet-Click",
+  whatsapp: "351934747593",            /* número com indicativo, sem + nem espaços */
+  refPrefix: "PAL",
+  confirmTime: "30 minutos",           /* tempo para confirmar o pagamento */
+  lede: "Escolha o plano, faça a transferência e envie o comprovativo. Quando confirmarmos o pagamento, recebe o link para entrar no grupo.",
+  plans: [
+    { name: "Diário",  days: 1,  price: 80,  perks: ["Palpites do dia", "Acesso ao grupo por 24 horas"] },
+    { name: "Semanal", days: 7,  price: 150, perks: ["Palpites de todos os dias", "Acesso ao grupo por 7 dias"] },
+    { name: "Mensal",  days: 30, price: 300, perks: ["Palpites de todos os dias", "Acesso ao grupo por 30 dias"] }
+  ],
+  methods: [
+    { name: "Transferência bancária", how: "Faça a transferência na app do seu banco e guarde o comprovativo.",
+      rows: [ ["Titular", "JOVIANO CARDOSO", false], ["IBAN", "PT50 0035 0015 0003 1646 5303 1", true] ] }
+  ],
+  faq: [
+    ["Como recebo o acesso ao grupo?", "Depois de receber o comprovativo e confirmar o pagamento, enviamos o link do grupo pelo WhatsApp."],
+    ["Já paguei e ainda não recebi o link. E agora?", "Envie outra vez o comprovativo no WhatsApp, com a referência que aparece no passo 3. Verificamos e respondemos."],
+    ["Preciso de pagar de novo no fim do plano?", "Sim. Quando o prazo termina, o acesso fecha. Para continuar, faça um novo pagamento por esta página."]
+  ],
+  legalExtra: "Não somos uma casa de apostas. Use apenas plataformas autorizadas no seu país."
+};
+/* ======================================================================== */
+
+(function () {
+  var state = { plan: 1, method: 0 };
+  var ref = CONFIG.refPrefix + "-" + String(Math.floor(1000 + Math.random() * 9000));
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function kz(n) {
+    var r = Math.round(n * 100) / 100;
+    var s = r.toFixed(r % 1 ? 2 : 0).replace(".", ",");
+    var parts = s.split(",");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
+    return parts.join(",") + "\u00A0€";
+  }
+  function say(t) { $("live").textContent = ""; setTimeout(function () { $("live").textContent = t; }, 30); }
+
+  $("brand").textContent = CONFIG.brand;
+  $("lede").textContent = CONFIG.lede;
+  $("legal-extra").textContent = CONFIG.legalExtra;
+  document.title = "Estratégia Bet-Click";
+
+  /* menor preço por dia */
+  var perDay = CONFIG.plans.map(function (p) { return p.price / p.days; });
+  var bestIdx = perDay.indexOf(Math.min.apply(null, perDay));
+
+  /* planos */
+  $("plans").innerHTML = CONFIG.plans.map(function (p, i) {
+    var day = p.days > 1 ? "≈ " + kz(p.price / p.days) + " por dia" : p.days + " dia";
+    var best = (i === bestIdx && CONFIG.plans.length > 1) ? '<span class="best">Melhor preço por dia</span>' : "";
+    return '<label class="plan"><input type="radio" name="plan" value="' + i + '"' + (i === state.plan ? " checked" : "") + '>' +
+      '<span class="card"><span class="name">' + esc(p.name) + '</span>' +
+      '<span class="price">' + esc(kz(p.price).replace("\u00A0€", "")) + '<small>€</small></span>' +
+      '<span class="meta">' + esc(day) + '</span>' + best +
+      '<ul class="perks">' + p.perks.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></span></label>';
+  }).join("");
+  $("plans").addEventListener("change", function (e) {
+    if (e.target.name === "plan") { state.plan = +e.target.value; render(); }
+  });
+
+  /* métodos */
+  $("methods").innerHTML = CONFIG.methods.map(function (m, i) {
+    return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === state.method) + '">' + esc(m.name) + "</button>";
+  }).join("");
+  $("methods").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    state.method = +b.dataset.i; render();
+  });
+
+  $("methods").hidden = CONFIG.methods.length < 2;
+
+  /* copiar */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".copy"); if (!b) return;
+    var text = b.dataset.copy;
+    var target = b.parentNode.querySelector(".val");
+    function done() {
+      b.dataset.done = "1"; b.textContent = "Copiado"; say("Copiado");
+      setTimeout(function () { b.removeAttribute("data-done"); b.textContent = "Copiar"; }, 1600);
+    }
+    function fallback() {
+      if (target) { var r = document.createRange(); r.selectNodeContents(target); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      say("Texto selecionado. Toque e mantenha para copiar.");
+    }
+    try {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } catch (err) { fallback(); }
+  });
+
+  function render() {
+    var p = CONFIG.plans[state.plan];
+    var m = CONFIG.methods[state.method];
+
+    var btns = $("methods").querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", String(i === state.method));
+
+    var html = '<div class="amount"><div><span class="lab">Valor a pagar</span><span class="val">' + esc(kz(p.price)) + '</span></div>' +
+      '<button type="button" class="copy" data-copy="' + p.price + '">Copiar</button></div>';
+    m.rows.forEach(function (r) {
+      html += '<div class="row"><div><span class="lab">' + esc(r[0]) + '</span><span class="val' + (r[2] ? "" : " plain") + '">' + esc(r[1]) + "</span></div>" +
+        (r[2] ? '<button type="button" class="copy" data-copy="' + esc(r[1]) + '">Copiar</button>' : "") + "</div>";
+    });
+    html += '<p class="pay-how">' + esc(m.how) + "</p>";
+    $("panel").innerHTML = html;
+
+    $("sum").innerHTML =
+      "<dt>Plano</dt><dd>" + esc(p.name) + "</dd>" +
+      "<dt>Valor</dt><dd>" + esc(kz(p.price)) + "</dd>" +
+      "<dt>Método</dt><dd>" + esc(m.name) + "</dd>" +
+      "<dt>Referência</dt><dd>" + esc(ref) + "</dd>";
+
+    var msg = "Olá! Já paguei o plano " + p.name + " (" + kz(p.price).replace("\u00A0", " ") + ") por " + m.name + ". Referência " + ref + ". Segue o comprovativo.";
+    $("go").href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
+    $("after").textContent = "Abre o WhatsApp com a mensagem pronta. Anexe o comprovativo lá. Depois da confirmação, enviamos o link do grupo.";
+  }
+
+  $("faq").innerHTML = CONFIG.faq.map(function (q) {
+    return "<details><summary>" + esc(q[0]) + "</summary><p>" + esc(q[1].replace("{t}", CONFIG.confirmTime)) + "</p></details>";
+  }).join("");
+
+  render();
+})();
+</script>
+</body>
+</html>
